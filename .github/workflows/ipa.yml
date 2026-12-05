@@ -10,7 +10,7 @@ on:
       - "v*"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   package:
@@ -83,3 +83,22 @@ jobs:
           name: Snake-unsigned-ipa
           path: Snake-unsigned.ipa
           if-no-files-found: error
+
+      # Tagged builds also get published, so the .ipa has a plain download URL
+      # instead of living inside an artifact zip.
+      - name: Attach IPA to the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF#refs/tags/}"
+          notes="Unsigned Snake.ipa built from $tag.
+          Import it into Scarlet and re-sign it there. No Apple ID is stored here."
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" Snake-unsigned.ipa --clobber
+          else
+            gh release create "$tag" Snake-unsigned.ipa \
+              --title "Snake $tag" \
+              --notes "$notes"
+          fi
