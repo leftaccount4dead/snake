@@ -1,0 +1,85 @@
+name: Unsigned IPA
+
+# Builds an unsigned .ipa that sideloading tools can re-sign with your own
+# Apple ID. The archive is produced without any signing identity, so no
+# certificates or provisioning profiles live in this repo.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Archive for iOS device (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project Snake.xcodeproj \
+            -scheme Snake \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/Snake.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            -quiet
+
+      - name: Package Payload into an .ipa
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/Snake.xcarchive/Products/Applications/Snake.app"
+          if [ ! -d "$app" ]; then
+            echo "Archive did not contain Snake.app" >&2
+            find "$RUNNER_TEMP/Snake.xcarchive" -maxdepth 3 >&2 || true
+            exit 1
+          fi
+
+          # An .ipa is just a zip with a Payload/ folder at its root.
+          work="$RUNNER_TEMP/ipa"
+          rm -rf "$work"
+          mkdir -p "$work/Payload"
+          cp -R "$app" "$work/Payload/"
+          ( cd "$work" && zip -qry "$GITHUB_WORKSPACE/Snake-unsigned.ipa" Payload )
+
+          echo "== contents =="
+          unzip -l Snake-unsigned.ipa | tail -5
+          echo "== binary architecture =="
+          file "Payload/Snake.app/Snake" 2>/dev/null \
+            || unzip -p Snake-unsigned.ipa "Payload/Snake.app/Snake" > /dev/null 2>&1 \
+            || true
+          ls -lh Snake-unsigned.ipa
+
+      - name: Check the binary targets real devices
+        run: |
+          set -euo pipefail
+          unzip -q -o Snake-unsigned.ipa -d "$RUNNER_TEMP/inspect"
+          bin="$RUNNER_TEMP/inspect/Payload/Snake.app/Snake"
+          lipo -info "$bin"
+          archs=$(lipo -archs "$bin")
+          case "$archs" in
+            *arm64*) ;;
+            *) echo "Expected arm64, got: $archs" >&2; exit 1 ;;
+          esac
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" \
+            "$RUNNER_TEMP/inspect/Payload/Snake.app/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" \
+            "$RUNNER_TEMP/inspect/Payload/Snake.app/Info.plist"
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Snake-unsigned-ipa
+          path: Snake-unsigned.ipa
+          if-no-files-found: error
