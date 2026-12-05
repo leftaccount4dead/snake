@@ -1,8 +1,11 @@
 # Snake — my first iOS app
 
+[![iOS](https://github.com/leftaccount4dead/snake/actions/workflows/ios.yml/badge.svg)](https://github.com/leftaccount4dead/snake/actions/workflows/ios.yml)
+
 A small, complete Snake game written in **SwiftUI** for iOS 17+.
 No third-party dependencies, no storyboards: just Swift, one test target, and a
-shared Xcode scheme.
+shared Xcode scheme. CI builds the app and runs the 16 engine tests on an iOS
+simulator with every push.
 
 ![App icon](Snake/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png)
 
