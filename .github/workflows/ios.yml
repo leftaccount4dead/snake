@@ -12,7 +12,9 @@ concurrency:
 
 jobs:
   build-and-test:
-    runs-on: macos-14
+    # macos-latest currently maps to an Apple Silicon image that supports the
+    # iOS 17 SDK needed by this project.
+    runs-on: macos-latest
     timeout-minutes: 25
 
     steps:
