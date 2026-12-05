@@ -1,0 +1,60 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-14
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Pick an available iPhone simulator
+        id: sim
+        run: |
+          # Prefer a standard iPhone, but fall back to whatever ships on the runner.
+          NAME=$(xcrun simctl list devices available -j \
+            | /usr/bin/python3 -c '
+import json, sys
+data = json.load(sys.stdin)["devices"]
+names = [d["name"] for runtime in data.values() for d in runtime]
+for want in ("iPhone 15", "iPhone 16", "iPhone 14", "iPhone SE (3rd generation)"):
+    for n in names:
+        if n.startswith(want):
+            print(n); sys.exit(0)
+print(next(n for n in names if n.startswith("iPhone")))
+')
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "Using simulator: $NAME"
+
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Snake.xcodeproj \
+            -scheme Snake \
+            -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.name }}" \
+            -resultBundlePath TestResults.xcresult \
+            -quiet \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults.xcresult
+          if-no-files-found: ignore

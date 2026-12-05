@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#121a22"/>
+      <stop offset="1" stop-color="#0a0f14"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7cf7bf"/>
+      <stop offset="1" stop-color="#3fd694"/>
+    </linearGradient>
+    <linearGradient id="apple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8d7a"/>
+      <stop offset="1" stop-color="#f4575f"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="22" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+
+  <!-- subtle grid -->
+  <g stroke="#ffffff" stroke-opacity="0.045" stroke-width="3">
+    <path d="M128 0V1024M256 0V1024M384 0V1024M512 0V1024M640 0V1024M768 0V1024M896 0V1024"/>
+    <path d="M0 128H1024M0 256H1024M0 384H1024M0 512H1024M0 640H1024M0 768H1024M0 896H1024"/>
+  </g>
+
+  <!-- snake body: rounded path snaking across the board -->
+  <path d="M232 720 H392 Q440 720 440 672 V520 Q440 472 488 472 H640 Q688 472 688 424 V300"
+        fill="none" stroke="url(#body)" stroke-width="132"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- head -->
+  <g filter="url(#glow)">
+    <rect x="622" y="214" width="156" height="156" rx="46" fill="#a6ffd6"/>
+    <circle cx="668" cy="286" r="15" fill="#0c1216"/>
+    <circle cx="732" cy="286" r="15" fill="#0c1216"/>
+  </g>
+
+  <!-- apple -->
+  <g filter="url(#glow)">
+    <circle cx="286" cy="252" r="74" fill="url(#apple)"/>
+    <path d="M286 178 q10 -34 44 -40" fill="none" stroke="#59d98f" stroke-width="16" stroke-linecap="round"/>
+  </g>
+</svg>
