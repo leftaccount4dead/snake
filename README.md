@@ -38,6 +38,31 @@ On a real device, pick your Apple ID under
 - Pick a difficulty on the menu: Easy (14×14, slower), Classic (18×18),
   Expert (24×24, faster).
 
+## Install on a real iPhone (side loading)
+
+Every tagged release ships an **unsigned** `Snake-unsigned.ipa` that an on-device
+signer can re-sign with a certificate it manages. Grab it from
+[Releases](https://github.com/leftaccount4dead/snake/releases).
+
+1. On the iPhone, open the release page in Safari and tap
+   `Snake-unsigned.ipa` → **Download**. It lands in Files → Downloads.
+2. Open **Scarlet** → *Import IPA* → pick `Snake-unsigned.ipa`.
+3. Tap **Sign**, then switch to the *Sign* tab and tap **Install**.
+4. If iOS asks, trust the profile under
+   *Settings → General → VPN & Device Management*, then open the app.
+
+Notes:
+
+- The build is unsigned on purpose: this repo holds no certificates, no
+  provisioning profiles, and no Apple ID.
+- Sideloading with a third-party certificate is your choice; apps signed that
+  way stop working if the certificate is revoked, and you can reinstall from the
+  same release when that happens. Apple's own free-account route
+  (Xcode → *Run on device*) expires every 7 days but needs no third party.
+- A release build is made with `xcodebuild archive … CODE_SIGNING_ALLOWED=NO`;
+  see `.github/workflows/ipa.yml`. Push a tag to make a new one:
+  `git tag -a v1.1 -m "Snake 1.1" && git push origin v1.1`.
+
 ## Tests
 
 ```bash
