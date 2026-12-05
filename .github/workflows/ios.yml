@@ -42,8 +42,10 @@ jobs:
           xcrun simctl list devices available | grep "$udid" || true
 
       - name: Build and test
+        id: test
         run: |
           set -o pipefail
+          # Nested quotes earlier caused silent failures; write the summary to a file.
           xcodebuild test \
             -project Snake.xcodeproj \
             -scheme Snake \
@@ -51,6 +53,16 @@ jobs:
             -resultBundlePath TestResults.xcresult \
             -quiet \
             CODE_SIGNING_ALLOWED=NO
+
+      - name: Show test summary
+        if: always()
+        run: |
+          if [ -d TestResults.xcresult ]; then
+            xcrun xcresulttool get test-results summary \
+              --path TestResults.xcresult || true
+          else
+            echo "No result bundle was produced."
+          fi
 
       - name: Upload test results
         if: always()
